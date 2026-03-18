@@ -1,0 +1,1660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WARRIOR SYSTEM — Habit Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --surface2: #1a1a1a;
+    --border: #222222;
+    --accent: #c8a96e;
+    --accent2: #e8c87e;
+    --red: #c0392b;
+    --green: #27ae60;
+    --blue: #2980b9;
+    --text: #e8e8e0;
+    --muted: #666660;
+    --dim: #333330;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  /* PRINT STYLES */
+  @media print {
+    body { background: white; color: black; }
+    .no-print { display: none; }
+    .page { page-break-after: always; }
+    :root {
+      --bg: white; --surface: #f5f5f0; --surface2: #ececec;
+      --border: #cccccc; --accent: #8B6914; --text: #111;
+      --muted: #666; --dim: #ddd;
+    }
+    .section { border: 1px solid #ccc; }
+  }
+
+  /* LAYOUT */
+  .wrapper {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 24px 16px;
+  }
+
+  /* HEADER */
+  .main-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 16px;
+    margin-bottom: 24px;
+  }
+
+  .brand {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 48px;
+    letter-spacing: 4px;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .brand-sub {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .header-meta {
+    text-align: right;
+  }
+
+  .date-field {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    border-bottom: 1px solid var(--dim);
+    padding: 2px 8px;
+    min-width: 140px;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .week-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 2px;
+    margin-bottom: 20px;
+  }
+
+  .tab {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 8px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tab.active, .tab:hover {
+    background: var(--accent);
+    color: var(--bg);
+    border-color: var(--accent);
+  }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* SECTIONS */
+  .section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 2px;
+    color: var(--accent);
+  }
+
+  .section-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  /* HABIT TABLE */
+  .habit-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .habit-table th {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 8px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .habit-table th.center { text-align: center; }
+
+  .habit-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--dim);
+    vertical-align: middle;
+  }
+
+  .habit-table tr:last-child td { border-bottom: none; }
+
+  .habit-table tr:hover td { background: rgba(200,169,110,0.04); }
+
+  .habit-name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .habit-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .habit-label {
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .habit-pts {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  /* CHECKBOX */
+  .check-cell { text-align: center; }
+
+  .checkbox {
+    width: 22px;
+    height: 22px;
+    border: 1.5px solid var(--dim);
+    margin: 0 auto;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    color: transparent;
+    transition: all 0.15s;
+    background: var(--bg);
+  }
+
+  .checkbox.done {
+    background: var(--green);
+    border-color: var(--green);
+    color: white;
+  }
+
+  .checkbox.miss {
+    background: var(--red);
+    border-color: var(--red);
+    color: white;
+  }
+
+  /* INPUT CELLS */
+  .input-cell {
+    background: var(--bg);
+    border: 1px solid var(--dim);
+    padding: 4px 8px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--text);
+    width: 60px;
+    text-align: center;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .input-cell:focus { border-color: var(--accent); }
+
+  /* SCORE PANEL */
+  .score-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+  }
+
+  .score-card {
+    background: var(--surface2);
+    padding: 16px;
+    text-align: center;
+  }
+
+  .score-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    line-height: 1;
+    color: var(--accent);
+  }
+
+  .score-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .score-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* RANK BADGE */
+  .rank-display {
+    padding: 16px;
+    text-align: center;
+    background: var(--surface2);
+    border-left: 1px solid var(--border);
+  }
+
+  .rank-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 3px;
+  }
+
+  /* STREAK BAR */
+  .streak-row {
+    display: flex;
+    gap: 4px;
+    padding: 12px 16px;
+    flex-wrap: wrap;
+  }
+
+  .streak-dot {
+    width: 20px;
+    height: 20px;
+    border: 1px solid var(--dim);
+    cursor: pointer;
+    transition: background 0.15s;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 8px;
+  }
+
+  .streak-dot.hit { background: var(--accent); border-color: var(--accent); }
+  .streak-dot.miss { background: var(--red); border-color: var(--red); }
+
+  /* FOREST TRACKER */
+  .forest-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+  }
+
+  .forest-cell {
+    background: var(--surface2);
+    padding: 14px 16px;
+  }
+
+  .forest-metric {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+
+  .forest-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .forest-unit {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+  }
+
+  .focus-bar-wrap {
+    padding: 12px 16px;
+  }
+
+  .focus-bar-label {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+
+  .focus-bar-track {
+    height: 6px;
+    background: var(--dim);
+    position: relative;
+    overflow: visible;
+  }
+
+  .focus-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width 0.5s;
+  }
+
+  /* LEVEL SYSTEM */
+  .level-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    padding: 16px;
+  }
+
+  .level-card {
+    border: 1px solid var(--dim);
+    padding: 10px 8px;
+    text-align: center;
+    background: var(--bg);
+    transition: all 0.2s;
+  }
+
+  .level-card.unlocked {
+    border-color: var(--accent);
+    background: rgba(200,169,110,0.08);
+  }
+
+  .level-card.current {
+    border-color: var(--accent2);
+    background: rgba(232,200,126,0.12);
+    box-shadow: 0 0 12px rgba(200,169,110,0.2);
+  }
+
+  .level-icon { font-size: 20px; margin-bottom: 4px; }
+
+  .level-name {
+    font-family: 'Space Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 1px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .level-req {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* WEEKLY REVIEW */
+  .review-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+  }
+
+  .review-cell {
+    background: var(--surface2);
+    padding: 14px 16px;
+  }
+
+  .review-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .review-title.win { color: var(--green); }
+  .review-title.fail { color: var(--red); }
+  .review-title.grow { color: var(--blue); }
+
+  .review-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .review-line {
+    border-bottom: 1px solid var(--dim);
+    padding-bottom: 4px;
+    font-size: 12px;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  /* MONTHLY GRAPH */
+  .graph-wrap {
+    padding: 16px;
+  }
+
+  .bar-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 100px;
+  }
+
+  .bar-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .bar-fill {
+    width: 100%;
+    background: var(--accent);
+    opacity: 0.7;
+    transition: all 0.3s;
+    cursor: pointer;
+    min-height: 2px;
+  }
+
+  .bar-fill:hover { opacity: 1; }
+
+  .bar-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 8px;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  /* RECOVERY SYSTEM */
+  .recovery-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    padding: 16px;
+  }
+
+  .recovery-card {
+    border: 1px solid var(--dim);
+    padding: 12px;
+    background: var(--bg);
+  }
+
+  .recovery-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 14px;
+    letter-spacing: 2px;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .recovery-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .recovery-list li {
+    font-size: 11px;
+    color: var(--muted);
+    padding-left: 12px;
+    position: relative;
+  }
+
+  .recovery-list li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-size: 10px;
+  }
+
+  /* QUOTE */
+  .quote-band {
+    border-left: 3px solid var(--accent);
+    padding: 12px 16px;
+    background: rgba(200,169,110,0.04);
+    margin: 0;
+  }
+
+  .quote-text {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.5px;
+    font-style: italic;
+  }
+
+  .quote-attr {
+    font-size: 10px;
+    color: var(--dim);
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* ELITE TIPS */
+  .tip-list {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .tip-item {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .tip-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: var(--accent);
+    line-height: 1;
+    flex-shrink: 0;
+    width: 28px;
+  }
+
+  .tip-content {}
+
+  .tip-title {
+    font-weight: 600;
+    font-size: 12px;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+
+  .tip-desc {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* NOTEBOOK GUIDE */
+  .guide-section {
+    padding: 16px;
+  }
+
+  .guide-block {
+    border: 1px dashed var(--dim);
+    padding: 12px;
+    margin-bottom: 12px;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    line-height: 1.8;
+    background: var(--bg);
+  }
+
+  .guide-block strong {
+    color: var(--accent);
+    display: block;
+    margin-bottom: 6px;
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+
+  /* UTILS */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .tag {
+    display: inline-block;
+    font-family: 'Space Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 1px;
+    padding: 2px 6px;
+    text-transform: uppercase;
+  }
+
+  .tag-gold { background: rgba(200,169,110,0.15); color: var(--accent); border: 1px solid rgba(200,169,110,0.3); }
+  .tag-red { background: rgba(192,57,43,0.15); color: var(--red); border: 1px solid rgba(192,57,43,0.3); }
+  .tag-green { background: rgba(39,174,96,0.15); color: var(--green); border: 1px solid rgba(39,174,96,0.3); }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 16px 0;
+  }
+
+  /* BUTTON */
+  .btn {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 8px 16px;
+    background: transparent;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn:hover { background: var(--accent); color: var(--bg); }
+
+  .btn-print {
+    background: var(--accent);
+    color: var(--bg);
+    border-color: var(--accent);
+  }
+
+  .actions {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  /* FORMULA BOX */
+  .formula-box {
+    background: var(--bg);
+    border: 1px solid var(--dim);
+    padding: 12px 16px;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    margin: 0 16px 16px;
+  }
+
+  .formula-box .formula {
+    color: var(--accent);
+    font-size: 12px;
+    margin-bottom: 4px;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    .score-grid { grid-template-columns: 1fr 1fr; }
+    .level-grid { grid-template-columns: repeat(3, 1fr); }
+    .review-grid { grid-template-columns: 1fr; }
+    .two-col { grid-template-columns: 1fr; }
+    .brand { font-size: 36px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrapper">
+
+  <!-- HEADER -->
+  <div class="main-header">
+    <div>
+      <div class="brand">WARRIOR SYSTEM</div>
+      <div class="brand-sub">High-Performance Habit OS · v2.0</div>
+    </div>
+    <div class="header-meta">
+      <span class="date-field" contenteditable="true" title="Click to edit">Date: ___________</span>
+      <div class="week-badge">Week ___ · Month ___</div>
+    </div>
+  </div>
+
+  <!-- ACTIONS -->
+  <div class="actions no-print">
+    <button class="tab active" onclick="showPage('daily')">Daily Log</button>
+    <button class="tab" onclick="showPage('forest')">Forest Tracker</button>
+    <button class="tab" onclick="showPage('weekly')">Weekly Review</button>
+    <button class="tab" onclick="showPage('monthly')">Monthly Analytics</button>
+    <button class="tab" onclick="showPage('notebook')">Notebook Guide</button>
+    <button class="btn btn-print" onclick="window.print()">Print ↗</button>
+  </div>
+
+  <!-- ============ PAGE 1: DAILY LOG ============ -->
+  <div class="page active" id="page-daily">
+
+    <!-- DAILY SCORE PANEL -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-title">Daily Score</span>
+        <span class="section-badge">Updated Automatically</span>
+      </div>
+      <div class="score-grid">
+        <div class="score-card">
+          <div class="score-val" id="total-score">0</div>
+          <div class="score-label">Today's Score</div>
+          <div class="score-sub">out of 100</div>
+        </div>
+        <div class="score-card">
+          <div class="score-val" id="streak-count">0</div>
+          <div class="score-label">Day Streak</div>
+          <div class="score-sub">consecutive 80+ days</div>
+        </div>
+        <div class="score-card">
+          <div class="score-val" id="habits-done">0</div>
+          <div class="score-label">Habits Done</div>
+          <div class="score-sub">of 9 total</div>
+        </div>
+        <div class="score-card" style="background: var(--bg);">
+          <div class="score-val" id="rank-val" style="font-size:24px; letter-spacing:1px;">—</div>
+          <div class="score-label">Rank</div>
+          <div class="score-sub" id="rank-msg">Complete habits</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HABIT TABLE -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-title">Core Habits</span>
+        <span class="section-badge">Click checkboxes to mark</span>
+      </div>
+      <table class="habit-table">
+        <thead>
+          <tr>
+            <th style="width:40%">Habit</th>
+            <th class="center" style="width:10%">Pts</th>
+            <th class="center" style="width:12%">Done</th>
+            <th class="center" style="width:12%">Miss</th>
+            <th style="width:26%">Log / Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <div class="habit-name">
+                <div class="habit-icon" style="background:rgba(41,128,185,0.2)">🌙</div>
+                <div>
+                  <div class="habit-label">Sleep</div>
+                  <div class="habit-pts">Target: 7–8 hrs</div>
+                </div>
+              </div>
+            </td>
+            <td class="check-cell"><span class="tag tag-gold">15</span></td>
+            <td class="check-cell"><div class="checkbox" onclick="toggleCheck(this,'done',15)" id="cb-sleep-done">✓</div></td>
+            <td class="check-cell"><div class="checkbox" onclick="toggleCheck(this,'miss',0)" id="cb-sleep-miss">✗</div></td>
+            <td><input class="input-cell" style="width:100%" type="text" placeholder="____ hrs"></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="habit-name">
+                <div class="habit-icon" style="background:rgba(192,57,43,0.2)">🔥</div>
+                <div>
+                  <div class="habit-label">Workout / Calisthenics</div>
+                  <div class="habit-pts">Strength · Skills · Mobility</div>
+                </div>
+              </div>
+            </td>
+            <td class="check-cell"><span class="tag tag-gold">20</span></td>
+            <td class="check-cell"><div class="checkbox" onclick="toggleCheck(this,'done',20)">✓</div></td>
+            <td class="check-cell"><div class="checkbox" onclick="toggleCheck(this,'miss',0)">✗</div></td>
+            <td><input class="input-cell" style="width:100%" type="text" placeholder="____ mins"></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="habit-name">
+                <div class="habit-icon" style="background:rgba(39,174,96,0.2)">🧘</div>
+                <div>
+                  <div class="habit-label">Meditation</div>
+                  <div class="habit-pts">Min. 10 minutes</div>
+                </div>
+              </div>
+            </td>
+            <td class="check-cell"><span class="tag tag-gold">10</span></td>
+            <td class="check-cell"><div class="checkbox" onclick="toggleCheck(this,'done',10)">✓</div></td>
+            <td class="check-cell"><div class="checkbox" onclick="toggleCheck(this,'miss',0)">✗</div></td>
+            <td><input class="input-cell" style="width:100%" type="text" placeholder="____ mins"></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="habit-name">
+                <div class="habit-icon" style="background:rgba(200,169,110,0.2)">📚</div>
+                <div>
+                  <div class="habit-label">Deep Work / Study</div>
+                  <div class="habit-pts">No distraction blocks</div>
+                </div>
+              </div>
+            </td>
+            <td class="check-cell"><span class="tag tag-gold">20</span></td>
+            <td class="check-cell"><div class="checkbox" onclick="toggleCheck(this,'done',20)">✓</div></td>
+            <td class="check-cell"><div class="checkbox" onclick="toggleCheck(this,'miss',0)">✗</div></td>
+            <td><input class="input-cell" style="width:100%" type="text" placeholder="____ hrs"></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="habit-name">
+                <div class="habit-icon" style="background:rgba(142,68,173,0.2)">🎯</div>
+                <div>
+                  <div class="habit-label">Skill Practice</div>
+                  <div class="habit-pts">Edit / Content / Philosophy</div>
+                </div>
+              </div>
+            </td>
+            <td class="check-cell"><span class="tag tag-gold">15</span></td>
+            <td class="check-cell"><div class="checkbox" onclick="toggleCheck(this,'done',15)">✓</div></td>
+            <td class="check-cell"><div class="checkbox" onclick="toggleCheck(this,'miss',0)">✗</div></td>
+            <td><input class="input-cell" style="width:100%" type="text" placeholder="Skill: ______"></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="habit-name">
+                <div class="habit-icon" style="background:rgba(41,128,185,0.2)">📖</div>
+                <div>
+                  <div class="habit-label">Reading</div>
+                  <div class="habit-pts">Books / Philosophy</div>
+                </div>
+              </div>
+            </td>
+            <td class="check-cell"><span class="tag tag-gold">5</span></td>
+            <td class="check-cell"><div class="checkbox" onclick="toggleCheck(this,'done',5)">✓</div></td>
+            <td class="check-cell"><div class="checkbox" onclick="toggleCheck(this,'miss',0)">✗</div></td>
+            <td><input class="input-cell" style="width:100%" type="text" placeholder="Pages: ____"></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="habit-name">
+                <div class="habit-icon" style="background:rgba(39,174,96,0.2)">💧</div>
+                <div>
+                  <div class="habit-label">Hydration</div>
+                  <div class="habit-pts">2–3L water daily</div>
+                </div>
+              </div>
+            </td>
+            <td class="check-cell"><span class="tag tag-gold">5</span></td>
+            <td class="check-cell"><div class="checkbox" onclick="toggleCheck(this,'done',5)">✓</div></td>
+            <td class="check-cell"><div class="checkbox" onclick="toggleCheck(this,'miss',0)">✗</div></td>
+            <td><input class="input-cell" style="width:100%" type="text" placeholder="____ L"></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="habit-name">
+                <div class="habit-icon" style="background:rgba(200,169,110,0.2)">📵</div>
+                <div>
+                  <div class="habit-label">No Social Media Before 12PM</div>
+                  <div class="habit-pts">Morning discipline rule</div>
+                </div>
+              </div>
+            </td>
+            <td class="check-cell"><span class="tag tag-gold">5</span></td>
+            <td class="check-cell"><div class="checkbox" onclick="toggleCheck(this,'done',5)">✓</div></td>
+            <td class="check-cell"><div class="checkbox" onclick="toggleCheck(this,'miss',0)">✗</div></td>
+            <td><input class="input-cell" style="width:100%" type="text" placeholder="✓ / ✗"></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="habit-name">
+                <div class="habit-icon" style="background:rgba(192,57,43,0.2)">🌅</div>
+                <div>
+                  <div class="habit-label">Morning Routine</div>
+                  <div class="habit-pts">Wake-up + Intention</div>
+                </div>
+              </div>
+            </td>
+            <td class="check-cell"><span class="tag tag-gold">5</span></td>
+            <td class="check-cell"><div class="checkbox" onclick="toggleCheck(this,'done',5)">✓</div></td>
+            <td class="check-cell"><div class="checkbox" onclick="toggleCheck(this,'miss',0)">✗</div></td>
+            <td><input class="input-cell" style="width:100%" type="text" placeholder="Time: ____"></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- FORMULA -->
+      <div class="formula-box" style="margin-top:0">
+        <div class="formula">Score = Σ(completed habit points) · Max 100</div>
+        <span>80–100 = Elite · 60–79 = Solid · 40–59 = Average · Below 40 = Recovery day</span>
+      </div>
+    </div>
+
+    <!-- STREAK TRACKER -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-title">30-Day Streak</span>
+        <span class="section-badge">Click to mark hit/miss</span>
+      </div>
+      <div class="streak-row" id="streak-row">
+        <!-- Generated by JS -->
+      </div>
+    </div>
+
+    <!-- STOIC QUOTE -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-title">Today's Fuel</span>
+        <span class="section-badge">Daily Intention</span>
+      </div>
+      <div class="quote-band" id="quote-block">
+        <div class="quote-text" id="quote-text">"You have power over your mind, not outside events. Realize this, and you will find strength."</div>
+        <div class="quote-attr" id="quote-attr">— Marcus Aurelius</div>
+      </div>
+      <div style="padding: 10px 16px; display:flex; gap:8px;" class="no-print">
+        <button class="btn" onclick="nextQuote()">Next Quote →</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ============ PAGE 2: FOREST TRACKER ============ -->
+  <div class="page" id="page-forest">
+
+    <div class="section">
+      <div class="section-header">
+        <span class="section-title">Forest Focus Log</span>
+        <span class="section-badge">Daily Deep Work</span>
+      </div>
+      <div class="forest-grid">
+        <div class="forest-cell">
+          <div class="forest-metric">Total Focus Today</div>
+          <div>
+            <span class="forest-val" contenteditable="true">0</span>
+            <span class="forest-unit"> mins</span>
+          </div>
+        </div>
+        <div class="forest-cell">
+          <div class="forest-metric">Sessions Completed</div>
+          <div>
+            <span class="forest-val" contenteditable="true">0</span>
+            <span class="forest-unit"> sessions</span>
+          </div>
+        </div>
+        <div class="forest-cell">
+          <div class="forest-metric">Longest Single Session</div>
+          <div>
+            <span class="forest-val" contenteditable="true">0</span>
+            <span class="forest-unit"> mins</span>
+          </div>
+        </div>
+        <div class="forest-cell">
+          <div class="forest-metric">Focus Score</div>
+          <div>
+            <span class="forest-val" id="focus-score">—</span>
+            <span class="forest-unit"> / 100</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="focus-bar-wrap">
+        <div class="focus-bar-label">
+          <span>Focus Progress</span>
+          <span id="focus-pct">0%</span>
+        </div>
+        <div class="focus-bar-track">
+          <div class="focus-bar-fill" id="focus-bar" style="width:0%"></div>
+        </div>
+      </div>
+
+      <div class="formula-box">
+        <div class="formula">Focus Score = (Total Mins ÷ 180) × 60 + (Sessions × 5) + (Longest ÷ 60 × 10)</div>
+        <span>Target: 180 mins/day · 4+ sessions · 45+ min longest block</span>
+      </div>
+    </div>
+
+    <!-- LEVEL SYSTEM -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-title">Focus Levels</span>
+        <span class="section-badge">Weekly Total Unlocks</span>
+      </div>
+      <div class="level-grid">
+        <div class="level-card unlocked">
+          <div class="level-icon">🌱</div>
+          <div class="level-name">Seedling</div>
+          <div class="level-req">0–3 hrs/wk</div>
+        </div>
+        <div class="level-card unlocked">
+          <div class="level-icon">⚔️</div>
+          <div class="level-name">Fighter</div>
+          <div class="level-req">3–7 hrs/wk</div>
+        </div>
+        <div class="level-card current">
+          <div class="level-icon">🐉</div>
+          <div class="level-name">Warrior</div>
+          <div class="level-req">7–14 hrs/wk</div>
+        </div>
+        <div class="level-card">
+          <div class="level-icon">🔱</div>
+          <div class="level-name">General</div>
+          <div class="level-req">14–21 hrs/wk</div>
+        </div>
+        <div class="level-card">
+          <div class="level-icon">👑</div>
+          <div class="level-name">Emperor</div>
+          <div class="level-req">21+ hrs/wk</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WEEKLY FOCUS LOG -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-title">Weekly Focus Log</span>
+        <span class="section-badge">Minutes per Day</span>
+      </div>
+      <div style="padding: 16px;">
+        <table class="habit-table">
+          <thead>
+            <tr>
+              <th>Day</th>
+              <th class="center">Focus (mins)</th>
+              <th class="center">Sessions</th>
+              <th class="center">Longest Block</th>
+              <th class="center">Score</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Monday</td><td class="check-cell"><input class="input-cell" type="text" placeholder="0"></td><td class="check-cell"><input class="input-cell" type="text" placeholder="0"></td><td class="check-cell"><input class="input-cell" type="text" placeholder="0"></td><td class="check-cell"><input class="input-cell" type="text" placeholder="0"></td></tr>
+            <tr><td>Tuesday</td><td class="check-cell"><input class="input-cell" type="text" placeholder="0"></td><td class="check-cell"><input class="input-cell" type="text" placeholder="0"></td><td class="check-cell"><input class="input-cell" type="text" placeholder="0"></td><td class="check-cell"><input class="input-cell" type="text" placeholder="0"></td></tr>
+            <tr><td>Wednesday</td><td class="check-cell"><input class="input-cell" type="text" placeholder="0"></td><td class="check-cell"><input class="input-cell" type="text" placeholder="0"></td><td class="check-cell"><input class="input-cell" type="text" placeholder="0"></td><td class="check-cell"><input class="input-cell" type="text" placeholder="0"></td></tr>
+            <tr><td>Thursday</td><td class="check-cell"><input class="input-cell" type="text" placeholder="0"></td><td class="check-cell"><input class="input-cell" type="text" placeholder="0"></td><td class="check-cell"><input class="input-cell" type="text" placeholder="0"></td><td class="check-cell"><input class="input-cell" type="text" placeholder="0"></td></tr>
+            <tr><td>Friday</td><td class="check-cell"><input class="input-cell" type="text" placeholder="0"></td><td class="check-cell"><input class="input-cell" type="text" placeholder="0"></td><td class="check-cell"><input class="input-cell" type="text" placeholder="0"></td><td class="check-cell"><input class="input-cell" type="text" placeholder="0"></td></tr>
+            <tr><td>Saturday</td><td class="check-cell"><input class="input-cell" type="text" placeholder="0"></td><td class="check-cell"><input class="input-cell" type="text" placeholder="0"></td><td class="check-cell"><input class="input-cell" type="text" placeholder="0"></td><td class="check-cell"><input class="input-cell" type="text" placeholder="0"></td></tr>
+            <tr><td>Sunday</td><td class="check-cell"><input class="input-cell" type="text" placeholder="0"></td><td class="check-cell"><input class="input-cell" type="text" placeholder="0"></td><td class="check-cell"><input class="input-cell" type="text" placeholder="0"></td><td class="check-cell"><input class="input-cell" type="text" placeholder="0"></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- REWARDS -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-title">Streak Rewards</span>
+        <span class="section-badge">Earn These</span>
+      </div>
+      <div class="recovery-grid">
+        <div class="recovery-card">
+          <div class="recovery-title">Milestone Rewards</div>
+          <ul class="recovery-list">
+            <li>7-day streak → New workout gear / reward yourself</li>
+            <li>14-day streak → Watch 1 anime episode guilt-free</li>
+            <li>21-day streak → Post a new piece of content</li>
+            <li>30-day streak → Unlock a major goal / celebration</li>
+          </ul>
+        </div>
+        <div class="recovery-card">
+          <div class="recovery-title">Focus Missions</div>
+          <ul class="recovery-list">
+            <li>3 sessions in 1 day → +5 bonus points</li>
+            <li>2hr unbroken session → "Iron Mind" badge</li>
+            <li>5 days above 80% score → Level up rank</li>
+            <li>Weekly Emperor → Master status</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ============ PAGE 3: WEEKLY REVIEW ============ -->
+  <div class="page" id="page-weekly">
+
+    <div class="section">
+      <div class="section-header">
+        <span class="section-title">Weekly Review</span>
+        <span class="section-badge">Every Sunday · 10 Minutes</span>
+      </div>
+      <div class="review-grid">
+        <div class="review-cell">
+          <div class="review-title win">⬆ WINS</div>
+          <div class="review-lines">
+            <div class="review-line" contenteditable="true">What went right this week...</div>
+            <div class="review-line" contenteditable="true"></div>
+            <div class="review-line" contenteditable="true"></div>
+          </div>
+        </div>
+        <div class="review-cell">
+          <div class="review-title fail">⬇ FAILURES</div>
+          <div class="review-lines">
+            <div class="review-line" contenteditable="true">What I missed or slipped on...</div>
+            <div class="review-line" contenteditable="true"></div>
+            <div class="review-line" contenteditable="true"></div>
+          </div>
+        </div>
+        <div class="review-cell">
+          <div class="review-title grow">→ IMPROVEMENTS</div>
+          <div class="review-lines">
+            <div class="review-line" contenteditable="true">What I will fix next week...</div>
+            <div class="review-line" contenteditable="true"></div>
+            <div class="review-line" contenteditable="true"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WEEKLY HABIT SUMMARY -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-title">Weekly Habit Summary</span>
+        <span class="section-badge">7-Day Overview</span>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="habit-table">
+          <thead>
+            <tr>
+              <th>Habit</th>
+              <th class="center">Mon</th><th class="center">Tue</th><th class="center">Wed</th>
+              <th class="center">Thu</th><th class="center">Fri</th><th class="center">Sat</th>
+              <th class="center">Sun</th><th class="center">%</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Sleep</td>
+              <td class="check-cell"><div class="checkbox" style="width:16px;height:16px;font-size:10px" onclick="toggleSmall(this)">✓</div></td>
+              <td class="check-cell"><div class="checkbox" style="width:16px;height:16px;font-size:10px" onclick="toggleSmall(this)">✓</div></td>
+              <td class="check-cell"><div class="checkbox" style="width:16px;height:16px;font-size:10px" onclick="toggleSmall(this)">✓</div></td>
+              <td class="check-cell"><div class="checkbox" style="width:16px;height:16px;font-size:10px" onclick="toggleSmall(this)">✓</div></td>
+              <td class="check-cell"><div class="checkbox" style="width:16px;height:16px;font-size:10px" onclick="toggleSmall(this)">✓</div></td>
+              <td class="check-cell"><div class="checkbox" style="width:16px;height:16px;font-size:10px" onclick="toggleSmall(this)">✓</div></td>
+              <td class="check-cell"><div class="checkbox" style="width:16px;height:16px;font-size:10px" onclick="toggleSmall(this)">✓</div></td>
+              <td class="check-cell"><span class="tag tag-green">0%</span></td>
+            </tr>
+            <tr>
+              <td>Workout</td>
+              <td class="check-cell"><div class="checkbox" style="width:16px;height:16px;font-size:10px" onclick="toggleSmall(this)">✓</div></td>
+              <td class="check-cell"><div class="checkbox" style="width:16px;height:16px;font-size:10px" onclick="toggleSmall(this)">✓</div></td>
+              <td class="check-cell"><div class="checkbox" style="width:16px;height:16px;font-size:10px" onclick="toggleSmall(this)">✓</div></td>
+              <td class="check-cell"><div class="checkbox" style="width:16px;height:16px;font-size:10px" onclick="toggleSmall(this)">✓</div></td>
+              <td class="check-cell"><div class="checkbox" style="width:16px;height:16px;font-size:10px" onclick="toggleSmall(this)">✓</div></td>
+              <td class="check-cell"><div class="checkbox" style="width:16px;height:16px;font-size:10px" onclick="toggleSmall(this)">✓</div></td>
+              <td class="check-cell"><div class="checkbox" style="width:16px;height:16px;font-size:10px" onclick="toggleSmall(this)">✓</div></td>
+              <td class="check-cell"><span class="tag tag-green">0%</span></td>
+            </tr>
+            <tr>
+              <td>Meditation</td>
+              <td class="check-cell"><div class="checkbox" style="width:16px;height:16px;font-size:10px" onclick="toggleSmall(this)">✓</div></td>
+              <td class="check-cell"><div class="checkbox" style="width:16px;height:16px;font-size:10px" onclick="toggleSmall(this)">✓</div></td>
+              <td class="check-cell"><div class="checkbox" style="width:16px;height:16px;font-size:10px" onclick="toggleSmall(this)">✓</div></td>
+              <td class="check-cell"><div class="checkbox" style="width:16px;height:16px;font-size:10px" onclick="toggleSmall(this)">✓</div></td>
+              <td class="check-cell"><div class="checkbox" style="width:16px;height:16px;font-size:10px" onclick="toggleSmall(this)">✓</div></td>
+              <td class="check-cell"><div class="checkbox" style="width:16px;height:16px;font-size:10px" onclick="toggleSmall(this)">✓</div></td>
+              <td class="check-cell"><div class="checkbox" style="width:16px;height:16px;font-size:10px" onclick="toggleSmall(this)">✓</div></td>
+              <td class="check-cell"><span class="tag tag-green">0%</span></td>
+            </tr>
+            <tr>
+              <td>Deep Work</td>
+              <td class="check-cell"><div class="checkbox" style="width:16px;height:16px;font-size:10px" onclick="toggleSmall(this)">✓</div></td>
+              <td class="check-cell"><div class="checkbox" style="width:16px;height:16px;font-size:10px" onclick="toggleSmall(this)">✓</div></td>
+              <td class="check-cell"><div class="checkbox" style="width:16px;height:16px;font-size:10px" onclick="toggleSmall(this)">✓</div></td>
+              <td class="check-cell"><div class="checkbox" style="width:16px;height:16px;font-size:10px" onclick="toggleSmall(this)">✓</div></td>
+              <td class="check-cell"><div class="checkbox" style="width:16px;height:16px;font-size:10px" onclick="toggleSmall(this)">✓</div></td>
+              <td class="check-cell"><div class="checkbox" style="width:16px;height:16px;font-size:10px" onclick="toggleSmall(this)">✓</div></td>
+              <td class="check-cell"><div class="checkbox" style="width:16px;height:16px;font-size:10px" onclick="toggleSmall(this)">✓</div></td>
+              <td class="check-cell"><span class="tag tag-green">0%</span></td>
+            </tr>
+            <tr>
+              <td>Skill Practice</td>
+              <td class="check-cell"><div class="checkbox" style="width:16px;height:16px;font-size:10px" onclick="toggleSmall(this)">✓</div></td>
+              <td class="check-cell"><div class="checkbox" style="width:16px;height:16px;font-size:10px" onclick="toggleSmall(this)">✓</div></td>
+              <td class="check-cell"><div class="checkbox" style="width:16px;height:16px;font-size:10px" onclick="toggleSmall(this)">✓</div></td>
+              <td class="check-cell"><div class="checkbox" style="width:16px;height:16px;font-size:10px" onclick="toggleSmall(this)">✓</div></td>
+              <td class="check-cell"><div class="checkbox" style="width:16px;height:16px;font-size:10px" onclick="toggleSmall(this)">✓</div></td>
+              <td class="check-cell"><div class="checkbox" style="width:16px;height:16px;font-size:10px" onclick="toggleSmall(this)">✓</div></td>
+              <td class="check-cell"><div class="checkbox" style="width:16px;height:16px;font-size:10px" onclick="toggleSmall(this)">✓</div></td>
+              <td class="check-cell"><span class="tag tag-green">0%</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- MISSED HABIT RECOVERY -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-title">Missed Habit Recovery System</span>
+        <span class="section-badge">Rules for When You Slip</span>
+      </div>
+      <div class="recovery-grid">
+        <div class="recovery-card">
+          <div class="recovery-title">Miss 1 Day</div>
+          <ul class="recovery-list">
+            <li>Do not panic — one day is nothing</li>
+            <li>Next day: add 10 min extra to that habit</li>
+            <li>No self-blame. Just restart the engine.</li>
+            <li>Write why you missed it. Learn from it.</li>
+          </ul>
+        </div>
+        <div class="recovery-card">
+          <div class="recovery-title">Miss 2–3 Days</div>
+          <ul class="recovery-list">
+            <li>Streak resets — accept it</li>
+            <li>Do a "Warrior Reset Day" — all habits, full effort</li>
+            <li>Write a one-line commitment: "I return because..."</li>
+            <li>Don't try to "catch up" — just be consistent now</li>
+          </ul>
+        </div>
+        <div class="recovery-card">
+          <div class="recovery-title">Miss 4+ Days</div>
+          <ul class="recovery-list">
+            <li>Emergency system: reduce to 3 core habits only</li>
+            <li>Core 3: Sleep + 1 workout + 20 min study</li>
+            <li>Rebuild slowly. Don't go 0 to 100.</li>
+            <li>Identify root cause — fix the environment</li>
+          </ul>
+        </div>
+        <div class="recovery-card">
+          <div class="recovery-title">The Golden Rule</div>
+          <ul class="recovery-list">
+            <li><strong style="color:var(--accent)">Never miss twice in a row</strong></li>
+            <li>One miss = human. Two misses = habit.</li>
+            <li>Identity > Motivation. Say: "I am a warrior."</li>
+            <li>Progress over perfection. Always.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ============ PAGE 4: MONTHLY ANALYTICS ============ -->
+  <div class="page" id="page-monthly">
+
+    <div class="section">
+      <div class="section-header">
+        <span class="section-title">Monthly Analytics</span>
+        <span class="section-badge">30-Day Overview</span>
+      </div>
+      <div class="score-grid">
+        <div class="score-card">
+          <div class="score-val" contenteditable="true">—</div>
+          <div class="score-label">Avg Daily Score</div>
+        </div>
+        <div class="score-card">
+          <div class="score-val" contenteditable="true">—</div>
+          <div class="score-label">Best Habit</div>
+          <div class="score-sub" contenteditable="true">name here</div>
+        </div>
+        <div class="score-card">
+          <div class="score-val" contenteditable="true">—</div>
+          <div class="score-label">Worst Habit</div>
+          <div class="score-sub" contenteditable="true">name here</div>
+        </div>
+        <div class="score-card">
+          <div class="score-val" contenteditable="true">—</div>
+          <div class="score-label">Longest Streak</div>
+          <div class="score-sub">days</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BAR CHART -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-title">Daily Score Graph</span>
+        <span class="section-badge">30-Day Bar Chart</span>
+      </div>
+      <div class="graph-wrap">
+        <div class="bar-chart" id="bar-chart">
+          <!-- Generated by JS -->
+        </div>
+        <div style="display:flex; gap:16px; margin-top:12px; font-family:'Space Mono',monospace; font-size:9px; color:var(--muted);">
+          <span>■ <span style="color:var(--green)">80–100</span> Elite</span>
+          <span>■ <span style="color:var(--accent)">60–79</span> Solid</span>
+          <span>■ <span style="color:var(--red)">Below 60</span> Weak</span>
+        </div>
+      </div>
+      <div class="formula-box" style="margin:0 16px 16px">
+        <div class="formula">Consistency % = (Days above 60) ÷ 30 × 100</div>
+        <span>90%+ = Elite · 70–89% = Good · Below 70% = Needs work</span>
+      </div>
+    </div>
+
+    <!-- MONTHLY HABITS TABLE -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-title">Habit Consistency %</span>
+        <span class="section-badge">Calculate at Month End</span>
+      </div>
+      <div style="padding: 16px;">
+        <table class="habit-table">
+          <thead>
+            <tr>
+              <th>Habit</th>
+              <th class="center">Days Done</th>
+              <th class="center">Days Missed</th>
+              <th class="center">Consistency %</th>
+              <th class="center">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Sleep</td><td class="check-cell"><input class="input-cell" type="text" placeholder="0"></td><td class="check-cell"><input class="input-cell" type="text" placeholder="0"></td><td class="check-cell"><input class="input-cell" type="text" placeholder="0%"></td><td class="check-cell"><span class="tag tag-gold">—</span></td></tr>
+            <tr><td>Workout</td><td class="check-cell"><input class="input-cell" type="text" placeholder="0"></td><td class="check-cell"><input class="input-cell" type="text" placeholder="0"></td><td class="check-cell"><input class="input-cell" type="text" placeholder="0%"></td><td class="check-cell"><span class="tag tag-gold">—</span></td></tr>
+            <tr><td>Meditation</td><td class="check-cell"><input class="input-cell" type="text" placeholder="0"></td><td class="check-cell"><input class="input-cell" type="text" placeholder="0"></td><td class="check-cell"><input class="input-cell" type="text" placeholder="0%"></td><td class="check-cell"><span class="tag tag-gold">—</span></td></tr>
+            <tr><td>Deep Work</td><td class="check-cell"><input class="input-cell" type="text" placeholder="0"></td><td class="check-cell"><input class="input-cell" type="text" placeholder="0"></td><td class="check-cell"><input class="input-cell" type="text" placeholder="0%"></td><td class="check-cell"><span class="tag tag-gold">—</span></td></tr>
+            <tr><td>Skill Practice</td><td class="check-cell"><input class="input-cell" type="text" placeholder="0"></td><td class="check-cell"><input class="input-cell" type="text" placeholder="0"></td><td class="check-cell"><input class="input-cell" type="text" placeholder="0%"></td><td class="check-cell"><span class="tag tag-gold">—</span></td></tr>
+            <tr><td>Reading</td><td class="check-cell"><input class="input-cell" type="text" placeholder="0"></td><td class="check-cell"><input class="input-cell" type="text" placeholder="0"></td><td class="check-cell"><input class="input-cell" type="text" placeholder="0%"></td><td class="check-cell"><span class="tag tag-gold">—</span></td></tr>
+            <tr><td>Hydration</td><td class="check-cell"><input class="input-cell" type="text" placeholder="0"></td><td class="check-cell"><input class="input-cell" type="text" placeholder="0"></td><td class="check-cell"><input class="input-cell" type="text" placeholder="0%"></td><td class="check-cell"><span class="tag tag-gold">—</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ELITE TIPS -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-title">Elite-Level Upgrades</span>
+        <span class="section-badge">3 System Improvements</span>
+      </div>
+      <div class="tip-list">
+        <div class="tip-item">
+          <div class="tip-num">01</div>
+          <div class="tip-content">
+            <div class="tip-title">Identity Stacking — "I am the kind of person who..."</div>
+            <div class="tip-desc">Before each habit, say: "I am a warrior who trains every day." "I am someone who masters their focus." Identity-based habits stick 3x better than goal-based ones. Write your identity statement at the top of each daily page.</div>
+          </div>
+        </div>
+        <div class="tip-item">
+          <div class="tip-num">02</div>
+          <div class="tip-content">
+            <div class="tip-title">Weekly "Boss Battle" — One Hard Challenge Per Week</div>
+            <div class="tip-desc">Every week, pick ONE challenge harder than your normal: 2hr unbroken study session, 100 pushups in a day, 15-day no-social-media streak. These boss battles are what separate elite from average. Track them separately with a Win/Loss record.</div>
+          </div>
+        </div>
+        <div class="tip-item">
+          <div class="tip-num">03</div>
+          <div class="tip-content">
+            <div class="tip-title">The Evening 3-Line Review — Close Every Day Intentionally</div>
+            <div class="tip-desc">Before sleep, write exactly 3 lines: (1) One thing I did well today. (2) One thing I will fix tomorrow. (3) Tomorrow's single most important task. This takes 2 minutes and reprograms your brain overnight. Students who do this consistently improve their scores 40% faster.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ============ PAGE 5: NOTEBOOK GUIDE ============ -->
+  <div class="page" id="page-notebook">
+
+    <div class="section">
+      <div class="section-header">
+        <span class="section-title">Notebook Layout Guide</span>
+        <span class="section-badge">Copy This Into Your Notebook</span>
+      </div>
+      <div class="guide-section">
+
+        <div class="guide-block">
+          <strong>📄 PAGE 1 — DAILY LOG (Use every day)</strong>
+          ┌─────────────────────────────────────────────────────┐<br>
+          │  WARRIOR SYSTEM · DATE: ___________   SCORE: __/100│<br>
+          ├───────────────────┬──────┬───────┬──────┬──────────┤<br>
+          │  HABIT            │ PTS  │ DONE  │ MISS │  LOG     │<br>
+          ├───────────────────┼──────┼───────┼──────┼──────────┤<br>
+          │  🌙 Sleep         │  15  │  [ ]  │  [ ] │ ___ hrs  │<br>
+          │  🔥 Workout       │  20  │  [ ]  │  [ ] │ ___ mins │<br>
+          │  🧘 Meditation    │  10  │  [ ]  │  [ ] │ ___ mins │<br>
+          │  📚 Deep Work     │  20  │  [ ]  │  [ ] │ ___ hrs  │<br>
+          │  🎯 Skill Practice│  15  │  [ ]  │  [ ] │ ________ │<br>
+          │  📖 Reading       │   5  │  [ ]  │  [ ] │ ___ pgs  │<br>
+          │  💧 Hydration     │   5  │  [ ]  │  [ ] │ ___ L    │<br>
+          │  📵 No SM Before 12│  5  │  [ ]  │  [ ] │ ✓ / ✗   │<br>
+          │  🌅 Morning Routine│  5  │  [ ]  │  [ ] │ ___:__   │<br>
+          ├───────────────────┴──────┴───────┴──────┴──────────┤<br>
+          │  TOTAL SCORE: ___/100   RANK: _____________________ │<br>
+          └─────────────────────────────────────────────────────┘
+        </div>
+
+        <div class="guide-block">
+          <strong>🌲 FOREST BOX — Bottom of daily page</strong>
+          ┌─────────────────────────────────────┐<br>
+          │  🌲 FOREST TRACKER                  │<br>
+          │  Total Focus: ___ mins              │<br>
+          │  Sessions:    ___                   │<br>
+          │  Longest:     ___ mins              │<br>
+          │  Focus Score: ___ / 100             │<br>
+          └─────────────────────────────────────┘<br>
+          <br>
+          Formula: Score = (Mins÷180)×60 + (Sessions×5) + (Longest÷60×10)
+        </div>
+
+        <div class="guide-block">
+          <strong>📄 PAGE 2 — EVENING REVIEW (3 lines before sleep)</strong>
+          ┌─────────────────────────────────────┐<br>
+          │  ✅ Win today:  ___________________ │<br>
+          │  🔧 Fix tomorrow: _________________ │<br>
+          │  ⭐ #1 task tomorrow: _____________ │<br>
+          └─────────────────────────────────────┘
+        </div>
+
+        <div class="guide-block">
+          <strong>📄 PAGE 3 — WEEKLY REVIEW (Sunday Only)</strong>
+          ┌─────────────────────────────────────────────────────┐<br>
+          │  WEEK ___  |  Score Avg: ___  |  Streak: ___ days   │<br>
+          ├──────────────────┬─────────────────┬────────────────┤<br>
+          │  ⬆ WINS          │  ⬇ FAILURES     │  → NEXT WEEK   │<br>
+          ├──────────────────┼─────────────────┼────────────────┤<br>
+          │  1. _______      │  1. _______     │  1. _______    │<br>
+          │  2. _______      │  2. _______     │  2. _______    │<br>
+          │  3. _______      │  3. _______     │  3. _______    │<br>
+          └──────────────────┴─────────────────┴────────────────┘
+        </div>
+
+        <div class="guide-block">
+          <strong>📊 MONTHLY GRAPH — Draw This at End of Month</strong>
+          Y-axis: Score (0–100) in steps of 20<br>
+          X-axis: Days 1–30<br>
+          <br>
+          For each day, draw a bar from 0 to your score.<br>
+          Color code:<br>
+          ● Dark/solid fill → 80-100 (Elite day)<br>
+          ● Diagonal lines  → 60-79 (Solid day)<br>
+          ● Empty box       → Below 60 (Weak day)<br>
+          <br>
+          At the end: Count solid + dark bars ÷ 30 = Consistency %<br>
+          Target: 80%+ solid/elite days = WARRIOR GRADE
+        </div>
+
+        <div class="guide-block">
+          <strong>🏆 RANK SYSTEM — Write at Front of Notebook</strong>
+          100     = EMPEROR (Perfect day. Rare. Legendary.)<br>
+          85–99  = WARLORD (Elite execution. Proud.)<br>
+          70–84  = WARRIOR (Strong. This is the standard.)<br>
+          55–69  = SOLDIER (Decent. Push harder tomorrow.)<br>
+          Below 55 = CIVILIAN (Not acceptable. Reset now.)
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+// ---- TABS ----
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ---- SCORE SYSTEM ----
+let totalScore = 0;
+let habitsDone = 0;
+
+function toggleCheck(el, type, pts) {
+  // Find sibling checkbox in same row
+  const row = el.closest('tr');
+  const doneBox = row.querySelector('td:nth-child(3) .checkbox');
+  const missBox = row.querySelector('td:nth-child(4) .checkbox');
+
+  if (type === 'done') {
+    if (el.classList.contains('done')) {
+      el.classList.remove('done');
+      totalScore = Math.max(0, totalScore - pts);
+      habitsDone--;
+    } else {
+      el.classList.add('done');
+      missBox.classList.remove('miss');
+      totalScore += pts;
+      habitsDone++;
+    }
+  } else {
+    if (el.classList.contains('miss')) {
+      el.classList.remove('miss');
+    } else {
+      el.classList.add('miss');
+      if (doneBox.classList.contains('done')) {
+        doneBox.classList.remove('done');
+        totalScore = Math.max(0, totalScore - pts);
+        habitsDone--;
+      }
+    }
+  }
+
+  updateScore();
+}
+
+function updateScore() {
+  document.getElementById('total-score').textContent = Math.min(100, totalScore);
+  document.getElementById('habits-done').textContent = habitsDone;
+
+  const score = Math.min(100, totalScore);
+  let rank, msg;
+  if (score >= 100) { rank = 'EMPEROR 👑'; msg = 'Perfect. Legendary.'; }
+  else if (score >= 85) { rank = 'WARLORD ⚔️'; msg = 'Elite execution.'; }
+  else if (score >= 70) { rank = 'WARRIOR 🔱'; msg = 'Strong. This is it.'; }
+  else if (score >= 55) { rank = 'SOLDIER 🛡️'; msg = 'Decent. Push more.'; }
+  else { rank = 'CIVILIAN'; msg = 'Reset. Not acceptable.'; }
+
+  document.getElementById('rank-val').textContent = rank;
+  document.getElementById('rank-msg').textContent = msg;
+}
+
+// ---- SMALL CHECKBOXES (weekly) ----
+function toggleSmall(el) {
+  if (el.classList.contains('done')) {
+    el.classList.remove('done');
+    el.textContent = '✓';
+  } else {
+    el.classList.add('done');
+    el.textContent = '✓';
+  }
+}
+
+// ---- STREAK DOTS ----
+function buildStreaks() {
+  const row = document.getElementById('streak-row');
+  const days = ['M','T','W','T','F','S','S'];
+  for (let i = 0; i < 30; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'streak-dot';
+    dot.textContent = days[i % 7];
+    dot.title = 'Day ' + (i+1);
+    dot.onclick = function() {
+      if (this.classList.contains('hit')) {
+        this.classList.remove('hit');
+      } else if (this.classList.contains('miss')) {
+        this.classList.remove('miss');
+      } else {
+        this.classList.add('hit');
+      }
+    };
+    dot.ondblclick = function() {
+      this.classList.remove('hit');
+      this.classList.add('miss');
+    };
+    row.appendChild(dot);
+  }
+}
+
+// ---- BAR CHART (sample) ----
+function buildBarChart() {
+  const chart = document.getElementById('bar-chart');
+  const sampleScores = Array.from({length:30}, () => Math.floor(Math.random() * 60 + 30));
+
+  sampleScores.forEach((score, i) => {
+    const col = document.createElement('div');
+    col.className = 'bar-col';
+
+    const fill = document.createElement('div');
+    fill.className = 'bar-fill';
+    fill.style.height = (score) + 'px';
+    fill.style.background = score >= 80 ? '#27ae60' : score >= 60 ? '#c8a96e' : '#c0392b';
+    fill.title = `Day ${i+1}: ${score}`;
+
+    const label = document.createElement('div');
+    label.className = 'bar-label';
+    label.textContent = i+1;
+
+    col.appendChild(fill);
+    col.appendChild(label);
+    chart.appendChild(col);
+  });
+}
+
+// ---- QUOTES ----
+const quotes = [
+  { text: "You have power over your mind, not outside events. Realize this, and you will find strength.", attr: "Marcus Aurelius" },
+  { text: "The obstacle is the way.", attr: "Marcus Aurelius" },
+  { text: "He who is not courageous enough to take risks will accomplish nothing in life.", attr: "Muhammad Ali" },
+  { text: "Discipline is the bridge between goals and accomplishment.", attr: "Jim Rohn" },
+  { text: "Do not seek for things to happen the way you want them to; but wish that what happens happens as it is, and you will have a tranquil flow of life.", attr: "Epictetus" },
+  { text: "We suffer more in imagination than in reality.", attr: "Seneca" },
+  { text: "The pain you feel today will be the strength you feel tomorrow.", attr: "Arnold Schwarzenegger" },
+  { text: "A man who conquers himself is greater than one who conquers a thousand men in battle.", attr: "Buddha" }
+];
+let quoteIdx = 0;
+
+function nextQuote() {
+  quoteIdx = (quoteIdx + 1) % quotes.length;
+  document.getElementById('quote-text').textContent = '"' + quotes[quoteIdx].text + '"';
+  document.getElementById('quote-attr').textContent = '— ' + quotes[quoteIdx].attr;
+}
+
+// ---- INIT ----
+buildStreaks();
+buildBarChart();
+</script>
+
+</body>
+</html>
